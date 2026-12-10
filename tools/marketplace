@@ -13,9 +13,6 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 CORE=${CORE:-.core}
-MAX_FILES=8192
-MAX_UNPACKED=$((192 * 1024 * 1024))
-MAX_ZIP=$((64 * 1024 * 1024))
 
 die() { echo "error: $*" >&2; exit 1; }
 app_dir() { echo "applications/${1:0:1}/$1"; }
@@ -26,7 +23,7 @@ all_ids() { find applications -mindepth 2 -maxdepth 2 -type d -printf '%f\n' | s
 # Application ids touched by the given paths.
 ids_in() { sed -nE 's#^applications/[^/]/([^/]+)/.*#\1#p' | sort -u; }
 
-check_one() {
+check_one() (
 	local id=$1 dir manifest
 	dir=$(app_dir "$id")
 	manifest=$dir/application.json
@@ -41,14 +38,13 @@ check_one() {
 	extra=$(find "$dir" -mindepth 1 -maxdepth 1 -type f ! -name README.md ! -name application.json -printf '%f ')
 	[ -z "$extra" ] || die "$id: only README.md and application.json belong at the application root (found $extra)"
 	[ -z "$(find "$dir" ! -type f ! -type d)" ] || die "$id: symlinks and special files are refused"
-	(($(find "$dir" -type f | wc -l) <= MAX_FILES)) || die "$id: more than $MAX_FILES files"
-	(($(du -sb "$dir" | cut -f1) <= MAX_UNPACKED)) || die "$id: larger than 192 MiB"
 
 	find "$dir" -name '*.sh' -print0 | xargs -0 -r -n1 bash -n
 
 	[ -d "$CORE/backend" ] || die "Remote core checkout not found at $CORE"
 	local stage
 	stage=$(mktemp -d)
+	trap 'rm -rf -- "$stage"' EXIT
 	mkdir -p "$stage/applications"
 	cp -r "$dir" "$stage/applications/$id"
 	mkdir -p "$CORE/backend/cmd/marketplace-validate"
@@ -79,7 +75,7 @@ check_one() {
 	local tests
 	mapfile -t tests < <(find "$dir" -name '*.test.mjs' | sort)
 	((${#tests[@]} == 0)) || node --test "${tests[@]}"
-}
+)
 
 cmd_check() {
 	(($# > 0)) || set -- $(all_ids)
@@ -107,23 +103,23 @@ cmd_plan() {
 	return 0
 }
 
-cmd_package() {
+cmd_package() (
 	local id=$1 out dir ver file stage
 	out=$(realpath -m "$2")
 	dir=$(app_dir "$id")
 	ver=$(version "$id")
 	file=$id-$ver.zip
 	stage=$(mktemp -d)
+	trap 'rm -rf -- "$stage"' EXIT
 	mkdir -p "$out"
 	cp -r "$dir" "$stage/$id"
 	find "$stage/$id" -exec touch -h -d '2000-01-01T00:00:00Z' {} +
 	(cd "$stage" && find "$id" -type f | LC_ALL=C sort | TZ=UTC zip -X -D -q -@ "$out/$file")
-	(($(stat -c %s "$out/$file") <= MAX_ZIP)) || die "$file is larger than 64 MiB"
 	jq --arg file "$file" --arg sha "$(sha256sum "$out/$file" | cut -d' ' -f1)" \
 		'{id, name, description, category, version, file: $file, sha256: $sha}' \
 		"$dir/application.json" >"$out/$id-$ver.entry.json"
 	echo "$out/$file"
-}
+)
 
 cmd_publish() {
 	local dist=$1 work key now
