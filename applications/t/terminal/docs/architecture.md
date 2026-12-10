@@ -6,7 +6,7 @@ The terminal is the installable [Terminal application](../README.md),
 not a core route. Its shells run in the `remote-terminal` service inside the
 project container, which answers only on a root-only Unix socket. The drawer
 reaches it through ordinary
-[application backend routes](../../../docs/dev/installable-applications/15-application-backends.md);
+[application backend routes](https://github.com/futrx-com/remote.futrx/blob/main/docs/dev/installable-applications/15-application-backends.md);
 the backend relays them through one `lxc exec … remote-terminal bridge` process.
 
 ```mermaid

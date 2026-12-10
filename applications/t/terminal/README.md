@@ -103,7 +103,7 @@ fail, the drawer retries, and the backend starts another bridge.
 - **Find.** Ctrl/Cmd+F searches the terminal's buffer.
 - **Drawer.** The pane, its header, the close button, the resize handle and the
   remembered width belong to Remote; see
-  [`remote.ui.registerDrawer`](../../docs/dev/installable-applications/06-extension-api.md#remoteuiregisterdraweroptions).
+  [`remote.ui.registerDrawer`](https://github.com/futrx-com/remote.futrx/blob/main/docs/dev/installable-applications/06-extension-api.md#remoteuiregisterdraweroptions).
 
 ## Security
 
