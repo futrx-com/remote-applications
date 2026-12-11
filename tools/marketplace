@@ -26,6 +26,36 @@ all_ids() { find applications -mindepth 2 -maxdepth 2 -type d -printf '%f\n' | s
 # Application ids touched by the given paths.
 ids_in() { sed -nE 's#^applications/[^/]/([^/]+)/.*#\1#p' | sort -u; }
 
+# Load a staged catalog (<dir>/applications/<id>) through Remote's own loader.
+# Remote ships cmd/validate-catalog for this. Cores from before it existed are
+# checked through the program this tool generated until then; drop that
+# fallback once every supported core has the command.
+validate_catalog() {
+	if [ -d "$CORE/backend/cmd/validate-catalog" ]; then
+		(cd "$CORE/backend" && go run ./cmd/validate-catalog "$1")
+		return
+	fi
+	mkdir -p "$CORE/backend/cmd/marketplace-validate"
+	cat >"$CORE/backend/cmd/marketplace-validate/main.go" <<-'GO'
+		package main
+
+		import (
+			"fmt"
+			"os"
+
+			"github.com/futrx-com/remote.futrx.com/internal/integration/containers/applications"
+		)
+
+		func main() {
+			if _, err := applications.NewRegistry(os.DirFS(os.Args[1]), nil); err != nil {
+				fmt.Fprintln(os.Stderr, err)
+				os.Exit(1)
+			}
+		}
+	GO
+	(cd "$CORE/backend" && go run ./cmd/marketplace-validate "$1")
+}
+
 check_one() {
 	local id=$1 dir manifest
 	dir=$(app_dir "$id")
@@ -51,25 +81,7 @@ check_one() {
 	stage=$(mktemp -d)
 	mkdir -p "$stage/applications"
 	cp -r "$dir" "$stage/applications/$id"
-	mkdir -p "$CORE/backend/cmd/marketplace-validate"
-	cat >"$CORE/backend/cmd/marketplace-validate/main.go" <<-'GO'
-		package main
-
-		import (
-			"fmt"
-			"os"
-
-			"github.com/futrx-com/remote.futrx.com/internal/integration/containers/applications"
-		)
-
-		func main() {
-			if _, err := applications.NewRegistry(os.DirFS(os.Args[1]), nil); err != nil {
-				fmt.Fprintln(os.Stderr, err)
-				os.Exit(1)
-			}
-		}
-	GO
-	(cd "$CORE/backend" && go run ./cmd/marketplace-validate "$stage") || die "$id: rejected by Remote's application loader"
+	validate_catalog "$stage" || die "$id: rejected by Remote's application loader"
 
 	if [ -n "$(find "$dir" -name '*.go' -print -quit)" ]; then
 		rm -rf "$CORE/applications/$id"
