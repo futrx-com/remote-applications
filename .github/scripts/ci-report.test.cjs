@@ -19,9 +19,13 @@ test("current SHA gates feedback, labels follow validation, threads follow findi
   let resolved = false,
     replies = 0;
   const pulls = {
+    get: () => ({ data: pulls.list()[0] }),
     list: () => [
       {
         number: 1,
+        labels: issue.labels.map((name) => ({ name })),
+        mergeable: true,
+        user: { login: "author" },
         state: "open",
         base: { ref: "main" },
         head: { sha: "abc", repo: { full_name: "fork/apps" } },
@@ -69,6 +73,19 @@ test("current SHA gates feedback, labels follow validation, threads follow findi
     rest: { pulls, issues },
     paginate: (fn) => fn(),
     graphql: (query, variables) => {
+      if (query.includes("latestOpinionatedReviews"))
+        return {
+          repository: {
+            pullRequest: {
+              headRefOid: "abc",
+              reviewDecision: null,
+              latestOpinionatedReviews: {
+                nodes: [],
+                pageInfo: { hasNextPage: false },
+              },
+            },
+          },
+        };
       if (query.includes("mutation")) {
         resolved = !query.includes("unresolveReviewThread");
         return;
@@ -159,7 +176,7 @@ test("current SHA gates feedback, labels follow validation, threads follow findi
   assert.match(summaries[0].body, /Only one application/);
   assert.doesNotMatch(summaries[0].body, /@owner/);
   await report([], false);
-  assert.deepEqual(issue.labels, ["ready to merge"]);
+  assert.deepEqual(issue.labels, ["ready for review"]);
   assert.equal(summaries.length, 0);
   await report(undefined, false);
   assert.deepEqual(issue.labels, ["rejected"]);
@@ -181,6 +198,7 @@ test("current SHA gates feedback, labels follow validation, threads follow findi
 test("dispatch targets one open PR on main and ignores stale or ambiguous runs", async () => {
   const pull = {
     number: 10,
+    labels: [{ name: "ready for review" }],
     state: "open",
     base: { ref: "main" },
     head: { ref: "topic", repo: { full_name: "fork/apps" }, sha: "abc" },

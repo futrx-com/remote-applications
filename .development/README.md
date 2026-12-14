@@ -98,8 +98,22 @@ and reopen if the problem returns. Missing reports preserve existing findings.
 - **architecture violation** means the report contains findings.
 - **rejected** means validation failed or the report is missing. For a policy
   rejection, the summary explains which submission rule failed.
-- **ready to merge** means validation passed with a clean report. This label
-  comes off when validation starts. Approval and merge conflicts are separate.
+- **ready for review** means validation passed and a reviewer can review the
+  current commit. Starting validation clears both positive readiness labels.
+- **revision requested** means a human reviewer with write access formally
+  requested changes. Ordinary comments leave the decision alone. A passing
+  revision returns to review, while outstanding requests still block approval.
+- **ready to merge** requires clean validation, approval of the current commit
+  by another human with write access, satisfaction of GitHub review requirements,
+  and a clean merge. Drafts cannot receive either positive readiness label.
+  Branch protection controls enforcement. The separate **review requested**
+  label is available for manual use.
+
+Every push to `main` scans open PRs targeting it. PRs open for more than
+21 days get **stale** and lose all three readiness labels. They remain open
+and skip conflict checks. The scan updates **merge conflict** and readiness
+for the remaining PRs. Formal review submissions and dismissals also refresh
+readiness. Fork reviews use the default branch reporter with no fork checkout.
 
 ### Recheck existing PRs with GitHub CLI
 

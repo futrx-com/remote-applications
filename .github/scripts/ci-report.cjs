@@ -2,9 +2,7 @@
 //   - `rejected` label while any CI job fails
 //   - `architecture violation` label while the architecture report lists
 //     problems
-//   - `ready to merge` label once every CI job passed and the architecture
-//     report lists no problems. clearReadyLabel takes it off when a new run
-//     starts, so it never stays on a commit that has not been checked.
+//   - review readiness based on this commit, validation and human reviews
 //   - bounded inline reviews on changed lines: what is wrong, why, how to
 //     fix it, and the guardrails guideline it breaks. Later runs comment
 //     only on new problems, and mark the comments of fixed problems as fixed
@@ -31,25 +29,7 @@ const MAX_INLINE = 25;
 const MAX_ROWS = 50;
 // Put after @ and # in report text so they cannot mention or autolink.
 const ZERO_WIDTH_SPACE = String.fromCodePoint(0x200b);
-const LABELS = {
-  rejected: {
-    name: "rejected",
-    color: "b60205",
-    description: "CI failed. Removed automatically once every check passes.",
-  },
-  architecture: {
-    name: "architecture violation",
-    color: "d93f0b",
-    description:
-      "The application architecture check failed. See the bot comments for where.",
-  },
-  ready: {
-    name: "ready to merge",
-    color: "0e8a16",
-    description:
-      "Every CI check passed with no architecture problems. Removed when a new push starts CI.",
-  },
-};
+const { syncLabels, refreshReadiness } = require("./pr-labels.cjs");
 
 async function reportCiResult({
   github,
@@ -63,26 +43,27 @@ async function reportCiResult({
   prNumber,
 }) {
   const { owner, repo } = context.repo;
-  const number = await findPullRequest(
+  const pr = await findPullRequest(
     github,
     context,
     headSha,
     headRepo,
     prNumber,
   );
-  if (!number) {
+  if (!pr) {
     core.info(`No open pull request has head ${headSha}. Nothing to report.`);
     return;
   }
 
+  const { number } = pr;
   // Missing reports must never resolve earlier feedback.
   const report = readReport(reportDir);
   const problems = report?.problems;
   const complete = problems !== undefined;
-  await syncLabels(github, core, owner, repo, number, {
-    rejected: rejected || !complete || problems.length > 0,
+  const passed = !rejected && complete && problems.length === 0;
+  await syncLabels(github, core, context.repo, pr, {
+    rejected: !passed,
     architecture: complete ? problems.length > 0 : undefined,
-    ready: !rejected && complete && problems.length === 0,
   });
   if (complete) {
     // If the line comments fail (for example when a newer push changed the
@@ -112,6 +93,7 @@ async function reportCiResult({
           : undefined,
     });
   }
+  await refreshReadiness({ github, core, context, number, headSha, passed });
 }
 
 /**
@@ -383,58 +365,6 @@ function readReport(reportDir) {
 }
 
 /**
- * Adds the labels that apply and removes the ones that no longer do. A label
- * whose wanted value is undefined is left as it is.
- */
-async function syncLabels(github, core, owner, repo, number, wanted) {
-  const { data: issue } = await github.rest.issues.get({
-    owner,
-    repo,
-    issue_number: number,
-  });
-  const current = new Set(
-    issue.labels.map((label) =>
-      typeof label === "string" ? label : label.name,
-    ),
-  );
-  for (const [key, label] of Object.entries(LABELS)) {
-    if (wanted[key] && !current.has(label.name)) {
-      await ensureLabel(github, owner, repo, label);
-      await github.rest.issues.addLabels({
-        owner,
-        repo,
-        issue_number: number,
-        labels: [label.name],
-      });
-      core.info(`Labeled #${number} "${label.name}"`);
-    } else if (wanted[key] === false && current.has(label.name)) {
-      await github.rest.issues.removeLabel({
-        owner,
-        repo,
-        issue_number: number,
-        name: label.name,
-      });
-      core.info(`Removed "${label.name}" from #${number}`);
-    }
-  }
-}
-
-/** Creates the label with its color and description the first time. */
-async function ensureLabel(github, owner, repo, label) {
-  try {
-    await github.rest.issues.getLabel({ owner, repo, name: label.name });
-  } catch (error) {
-    if (error.status !== 404) throw error;
-    try {
-      await github.rest.issues.createLabel({ owner, repo, ...label });
-    } catch (createError) {
-      // Another run created it first.
-      if (createError.status !== 422) throw createError;
-    }
-  }
-}
-
-/**
  * Lists the problems no line comment can hold in one comment, kept up to date,
  * and deletes it once there are none (every problem then has its own line
  * comment, or is fixed).
@@ -528,7 +458,7 @@ async function findPullRequest(github, context, headSha, headRepo, prNumber) {
       ...context.repo,
       pull_number: number,
     });
-    return matches(pull) ? pull.number : undefined;
+    return matches(pull) ? pull : undefined;
   }
   const pulls = await github.paginate(github.rest.pulls.list, {
     ...context.repo,
@@ -537,7 +467,7 @@ async function findPullRequest(github, context, headSha, headRepo, prNumber) {
     per_page: 100,
   });
   const targets = pulls.filter(matches);
-  if (targets.length === 1) return targets[0].number;
+  if (targets.length === 1) return targets[0];
 }
 
 async function findComment(github, owner, repo, number) {
@@ -674,10 +604,7 @@ function text(value) {
     .join("");
 }
 
-/**
- * Takes `ready to merge` off when CI starts on a new commit; reportCiResult
- * puts it back if that commit passes.
- */
+// Keep a change request visible while the next revision is being checked.
 async function clearReadyLabel({
   github,
   context,
@@ -686,27 +613,23 @@ async function clearReadyLabel({
   headRepo,
   prNumber,
 }) {
-  const { owner, repo } = context.repo;
-  const number = await findPullRequest(
+  const pr = await findPullRequest(
     github,
     context,
     headSha,
     headRepo,
     prNumber,
   );
-  if (!number) return;
-  try {
-    await github.rest.issues.removeLabel({
-      owner,
-      repo,
-      issue_number: number,
-      name: LABELS.ready.name,
+  if (pr)
+    await syncLabels(github, core, context.repo, pr, {
+      ready: false,
+      review: false,
     });
-    core.info(`Removed "${LABELS.ready.name}" from #${number} while CI runs`);
-  } catch (error) {
-    // 404: the pull request did not have the label.
-    if (error.status !== 404) throw error;
-  }
 }
 
-module.exports = { reportCiResult, clearReadyLabel, prepareDispatch };
+module.exports = {
+  reportCiResult,
+  clearReadyLabel,
+  prepareDispatch,
+  findPullRequest,
+};

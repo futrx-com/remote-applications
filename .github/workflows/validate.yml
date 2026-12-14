@@ -68,6 +68,8 @@ jobs:
             }
 
   validate:
+    # Dispatch runs use main's SHA. Record the PR head for later label scans.
+    name: ${{ github.event_name == 'workflow_dispatch' && format('validate PR {0} at {1}', inputs.pr, needs.target.outputs.head) || 'validate' }}
     needs: target
     if: >-
       !cancelled() && (github.event_name == 'pull_request' ||
