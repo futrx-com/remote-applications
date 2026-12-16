@@ -12,6 +12,10 @@ import (
 	"github.com/futrx-com/remote.futrx.com/pkg/applications"
 )
 
+// allActions is every action application.json declares beyond the reserved
+// project-use.
+var allActions = []string{"count-visits", "inspect"}
+
 type recordingEventEmitter struct {
 	mu           sync.Mutex
 	publications []applications.Publication
@@ -136,7 +140,7 @@ func call(t *testing.T, b *api, method, path string) map[string]any {
 	response, err := b.Handle(applications.Request{
 		Method: method,
 		Path:   path,
-		Caller: applications.Caller{Email: "user@example.com"},
+		Caller: applications.Caller{Email: "user@example.com", Permissions: allActions},
 	})
 	if err != nil {
 		t.Fatalf("%s %s: %v", method, path, err)

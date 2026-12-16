@@ -1,6 +1,8 @@
 import { mountInspectionRefresh } from "../inspection/view.js";
+import { INSPECT_ACTION } from "../permissions/config.js";
+import { refusalMessage } from "../permissions/model.js";
 
-export function mountContainerPanel(host, load, isDisposed) {
+export function mountContainerPanel(host, load, isDisposed, allowed) {
   const refresh = host.querySelector("[data-container-refresh]");
   const status = host.querySelector("[data-container-status]");
   const facts = host.querySelector("[data-container-facts]");
@@ -23,6 +25,7 @@ export function mountContainerPanel(host, load, isDisposed) {
   return mountInspectionRefresh({
     refresh,
     isDisposed,
+    allowed,
     load,
     onLoading: () => {
       status.hidden = false;
@@ -32,6 +35,11 @@ export function mountContainerPanel(host, load, isDisposed) {
     onFailure: (error) => {
       facts.hidden = true;
       status.textContent = `Container inspection failed: ${error.message}`;
+    },
+    onDenied: (error) => {
+      facts.hidden = true;
+      status.hidden = false;
+      status.textContent = refusalMessage(error, INSPECT_ACTION);
     },
   });
 }

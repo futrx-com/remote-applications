@@ -1,6 +1,8 @@
 import { mountInspectionRefresh } from "../inspection/view.js";
+import { INSPECT_ACTION } from "../permissions/config.js";
+import { refusalMessage } from "../permissions/model.js";
 
-export function mountServicePanel(host, load, isDisposed) {
+export function mountServicePanel(host, load, isDisposed, allowed) {
   const refresh = host.querySelector("[data-service-refresh]");
   const status = host.querySelector("[data-service-status]");
   const facts = host.querySelector("[data-service-facts]");
@@ -19,6 +21,7 @@ export function mountServicePanel(host, load, isDisposed) {
   return mountInspectionRefresh({
     refresh,
     isDisposed,
+    allowed,
     load,
     onLoading: () => {
       status.textContent = "Calling the supervised service…";
@@ -27,6 +30,10 @@ export function mountServicePanel(host, load, isDisposed) {
     onFailure: (error) => {
       facts.hidden = true;
       status.textContent = `Service inspection failed: ${error.message}`;
+    },
+    onDenied: (error) => {
+      facts.hidden = true;
+      status.textContent = refusalMessage(error, INSPECT_ACTION);
     },
   });
 }

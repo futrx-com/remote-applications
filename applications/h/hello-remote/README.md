@@ -25,10 +25,9 @@ The catalog's reference example. It combines broad application capabilities:
 
 Its container source builds `hello-remote-info` and `hello-remote-service`. The
 manifest supervises the latter as `hello-remote.service` and exposes its
-internal port through a loopback-only host proxy. A project
-installation uses the project's existing LXD container. A global installation
-uses a dedicated application container. Both are ordinary sibling containers on
-the host—there is no LXD inside LXD. The host backend invokes the inspection
+internal port through a loopback-only host proxy. Every installation runs in a
+project's existing LXD container, which is an ordinary sibling container on the
+host—there is no LXD inside LXD. The host backend invokes the inspection
 command with `lxc exec` and reaches the service through the allocated proxy.
 Raw LXD configuration and environment variables are deliberately not returned.
 
@@ -68,9 +67,13 @@ chooses another host port if it is occupied. The internal service remains on
 architecture, verifies its SHA-256 digest before decompression, runs `restic version`, and publishes it
 under Remote's own data directory.
 
-Install it at both scopes to compare a dedicated global application container
-with an existing project container. Each installation has a separate backend
-process, `DataDir`, and counter.
+Hello Remote omits `globallyInstalledInsideContainers`, which defaults to
+`true`. A global install is therefore a bulk action: Remote installs one
+ordinary project instance in every project that exists at that moment, each
+with its own host port, and creates no global instance and no dedicated
+application container. See
+[08 — Scoping and visibility](https://github.com/futrx-com/remote.futrx/blob/main/docs/dev/installable-applications/08-scoping-and-visibility.md#where-a-global-install-lands).
+Each installation has a separate backend process, `DataDir`, and counter.
 
 **A server that runs an application backend needs a Go toolchain**, because backend
 source is compiled on the host. Without one, the install reports that on the
@@ -130,15 +133,56 @@ response. The container section reports
 its LXD name, hostname, operating system, kernel, architecture, CPU count, total
 memory, and uptime. Each has an independent **Refresh** action.
 
+## Permissions
+
+Hello Remote declares three [application permissions](../../../.development/application-permissions.md).
+Remote registers them as `app.hello-remote.<action>`. Every Hello Remote
+instance is a project instance (see the global-install note above), so all
+three are project-scoped. There is no `platform-use`: no global instance exists to
+open.
+
+| Key | Scope | Default (baseline) | Effect |
+|---|---|---|---|
+| `app.hello-remote.project-use` | project | project members | Open Hello Remote in a project. Enforced by Remote on the UI extension and backend calls. |
+| `app.hello-remote.count-visits` | project | project members | Count a greeting visit. The backend checks `Caller.Can("count-visits")` on `POST visits`; without it the call is refused with 403 and the counter, its file and the `greetings.greeted` event are untouched. |
+| `app.hello-remote.inspect` | project | project members | Inspect the project container and the Hello Remote service. The backend checks `Caller.Can("inspect")` on `GET container` and `GET service`, before any `lxc exec`, port call or `inspections.container-inspected` event. |
+
+`GET permissions` returns `{"permissions": [...]}` from `Caller.Permissions`: a
+list of bare action names, empty (never `null`) when nothing is held. UI
+extensions are not given the caller's grants, so the panel reads them from this
+route, lists the three actions as granted or not granted, and disables the
+**Greet again** control without `count-visits`. Without `inspect` the two
+**Refresh** controls stay disabled, and the container and service sections are
+never requested, so a denied caller does not trigger refused calls. A refusal
+(`requires the "<action>" permission` from the backend, or Remote's
+`application permission denied`) is shown as "Not allowed", the control is
+turned off, and a refused count re-reads the grants. The greeting popup only
+calls `GET hello`, which never counts a visit, so it is unaffected.
+
+The baselines are `project-member`, which is who could use every route before.
+An administrator can deny an action per role or user in Remote's permissions
+screen.
+
+> **Adoption gate.** `permissions` needs the Remote release that includes
+> [futrx-com/remote.futrx#531](https://github.com/futrx-com/remote.futrx/issues/531).
+> Until it is published, `tools/marketplace check` against core `main` rejects
+> this package and Remote refuses to install it. Do not publish it before then.
+
+Upgrade notes: this version adds the three actions. They default to project
+members, so no one who could use Hello Remote loses access (Remote already requires project membership for a project install's backend routes, so the baseline matches today's access exactly), and nothing
+narrows until an administrator adds a rule. Removing or renaming an action in
+a later version leaves rules for the old key inert.
+
 ## Reading it
 
 | File | Shows |
 |---|---|
-| `application.json` | The application identity, both scopes, base image, real greeting input, port, service, install path, health check, host tool, two publishers, explicit UI mapping, and backend policy. |
+| `application.json` | The application identity, both scopes, base image, real greeting input, port, service, install path, health check, host tool, two publishers, three permissions, explicit UI mapping, and backend policy. |
 | `backend/main.go` | The required executable and composition root. It receives core-owned runtime capabilities and wires the API to the lifecycle publishers. |
 | `backend/internal/hello/api.go` | The host backend contract (`Describe`, `Init`, `Handle`) and request router. |
 | `backend/internal/hello/greeting.go`, `backend/internal/hello/visits.go` | Greeting and echo routes, the per-instance persistent counter, and the request-side business trigger for the greeting event. |
-| `backend/internal/hello/container.go`, `backend/internal/hello/service.go` | Bounded host calls into the installed inspection command and the proxied HTTP service. |
+| `backend/internal/hello/container.go`, `backend/internal/hello/service.go` | Bounded host calls into the installed inspection command and the proxied HTTP service, each gated by `inspect`. |
+| `backend/internal/hello/permissions.go` | The action names, the 403 refusal and the `GET permissions` route. |
 | `backend/internal/events/greetings.go` | The typed `greetings.greeted` identity and payload. It emits through `Runtime.Events`; publisher registration and validation remain core-owned. |
 | `backend/internal/events/inspections.go` | The independent `inspections.container-inspected` publisher contract and payload. |
 | `backend/container/cmd/hello-remote-info/main.go` | The container program. Only `package main` and `func main()` are required. |
@@ -150,7 +194,8 @@ memory, and uptime. Each has an independent **Refresh** action.
 | `skills/hello-remote-inspector/SKILL.md` | A project-scoped agent workflow that verifies the service and its runtime metadata. |
 | `ui/scripts/main.js` | Registers the showcase, card action and applications panel. |
 | `ui/scripts/greetings/controller.js`, `ui/scripts/greetings/api.js` | Greeting views and their project-scoped backend operations. |
-| `ui/scripts/container/view.js`, `ui/scripts/service-status/view.js`, `ui/scripts/inspection/view.js` | Container and service presentation with one disposal-safe refresh lifecycle. |
+| `ui/scripts/container/view.js`, `ui/scripts/service-status/view.js`, `ui/scripts/inspection/view.js` | Container and service presentation with one disposal-safe refresh lifecycle, including the permission-denied state. |
+| `ui/scripts/permissions/` | The declared actions, grant and refusal helpers, and the granted/not granted list. |
 | `ui/scripts/showcase/controller.js`, `ui/scripts/explorer/controller.js` | Slot registration and the live explorer for the complete frontend API. |
 | `ui/scripts/uploads/state.js` | Cohesive upload observation and one-shot pass-through claim state. |
 | `ui/views/panel.html`, `ui/style/hello.css` | The two conventions — views loaded by name, CSS written against the platform's theme tokens. |

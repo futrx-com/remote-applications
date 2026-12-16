@@ -8,7 +8,7 @@ import (
 
 func TestBackendBuildsAndDescribesRoutes(t *testing.T) {
 	applicationtest.BackendRoutes(t, "hello-remote", []string{
-		"GET container", "GET hello", "GET service", "GET visits", "POST echo", "POST visits",
+		"GET container", "GET hello", "GET permissions", "GET service", "GET visits", "POST echo", "POST visits",
 	})
 }
 

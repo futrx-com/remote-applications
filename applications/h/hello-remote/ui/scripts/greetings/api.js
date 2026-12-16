@@ -3,6 +3,7 @@ export function createHelloApi(backend, { projectId }) {
   const target = { projectId };
   return {
     hello: () => backend.call("hello", target),
+    permissions: () => backend.call("permissions", target),
     visit: () => backend.call("visits", { ...target, method: "POST" }),
     container: () => backend.call("container", target),
     service: () => backend.call("service", target),
