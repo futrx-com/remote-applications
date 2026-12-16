@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+# The payload is reviewed on main. Release assets are untrusted bytes.
+set -euo pipefail
+umask 077
+cd "$(git rev-parse --show-toplevel)"
+repo=futrx-com/remote-applications
+api="repos/$repo"
+tag=marketplace-v1
+payload=marketplace/payload.json
+work="${RUNNER_TEMP:?}/binary-release"
+pub=keys/index-signing.pub
+
+current() {
+    test "$(gh api "$api/commits/main" --jq .sha)" = "${GITHUB_SHA:?}" ||
+        { echo 'A newer revision of main is available' >&2; exit 1; }
+}
+
+verify() {
+    current
+    mkdir "$work"
+    gh api "$api/releases?per_page=100" --paginate --slurp |
+        jq -e --arg tag "$tag" '[.[][] | select(.tag_name == $tag)] |
+            if length == 1 then .[0] else error("Expected one marketplace-v1 release or draft") end' > "$work/release"
+    id=$(jq -er .id "$work/release")
+    gh api "$api/releases/$id/assets?per_page=100" --paginate --slurp | jq 'add' > "$work/assets"
+    python3 - "$payload" "$work/assets" > "$work/list" <<'PY'
+import json, re, sys
+from pathlib import Path
+
+catalog, assets = (json.loads(Path(p).read_bytes()) for p in sys.argv[1:])
+def require(ok, message):
+    if not ok:
+        raise SystemExit(message)
+
+require(catalog["format"] == "remote-binaries/v1" and catalog["apps"], "Invalid catalog")
+expected = set()
+for app in catalog["apps"]:
+    for arch in ("amd64", "arm64"):
+        pair = (app["id"], "linux/" + arch)
+        require(pair not in expected, "Duplicate listing")
+        expected.add(pair)
+by_name = {asset["name"]: asset for asset in assets}
+require(len(by_name) == len(assets), "Duplicate release asset")
+for item in catalog["archives"]:
+    pair = (item["id"], item["target"])
+    require(pair in expected, "Unexpected archive")
+    expected.remove(pair)
+    sha = item["sha256"]
+    require(re.fullmatch("[a-f0-9]{64}", sha), "Invalid SHA-256")
+    name = sha + ".zip"
+    asset = by_name.get(name)
+    require(asset and asset["state"] == "uploaded" and asset["size"] == item["size"],
+            "Missing or incomplete asset " + name)
+    require(str(asset["id"]).isdigit(), "Invalid asset identifier")
+    print(asset["id"], sha)
+require(not expected, "Missing architecture")
+PY
+    if jq -e .draft "$work/release" >/dev/null; then
+        awk '{print $2 ".zip"}' "$work/list" | sort > "$work/expected"
+        jq -r '.[] | select(.name != "catalog.json") | .name' "$work/assets" | sort | cmp - "$work/expected"
+    fi
+    while read -r asset sha; do
+        gh api "$api/releases/assets/$asset" -H 'Accept: application/octet-stream' > "$work/archive"
+        echo "$sha  $work/archive" | sha256sum --check
+    done < "$work/list"
+    sha256sum "$payload" > "$work/verified"
+}
+
+sign() {
+    sha256sum --check "$work/verified"
+    : "${INDEX_SIGNING_KEY:?Set the marketplace-release signing key}"
+    export -n INDEX_SIGNING_KEY
+    openssl pkey -pubout -in <(printf '%s\n' "$INDEX_SIGNING_KEY") | cmp - "$pub"
+    openssl pkeyutl -sign -inkey <(printf '%s\n' "$INDEX_SIGNING_KEY") -rawin -in "$payload" -out "$work/signature"
+    unset INDEX_SIGNING_KEY
+    openssl pkeyutl -verify -pubin -inkey "$pub" -rawin -in "$payload" -sigfile "$work/signature"
+    jq -n --rawfile p "$payload" --arg s "$(base64 -w0 "$work/signature")" \
+        '{payload: ($p | @base64), signature: $s}' > "$work/catalog.json"
+}
+
+publish() {
+    current
+    id=$(jq -er .id "$work/release")
+    gh release upload "$tag" "$work/catalog.json" --repo "$repo" --clobber
+    asset=$(gh api "$api/releases/$id" --jq '.assets[] | select(.name == "catalog.json").id')
+    gh api "$api/releases/assets/$asset" -H 'Accept: application/octet-stream' | cmp - "$work/catalog.json"
+    if jq -e .draft "$work/release" >/dev/null; then
+        gh api --method PATCH "$api/releases/$id" -F draft=false -f make_latest=false --silent
+    fi
+}
+
+case "${1:-}" in
+    verify|sign|publish) "$1" ;;
+    *) exit 2 ;;
+esac

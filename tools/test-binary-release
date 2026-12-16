@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Exercise publication with a disposable key and local release assets.
+set -euo pipefail
+umask 077
+work=$(mktemp -d)
+trap 'rm -r -- "$work"' EXIT
+cp -R tools marketplace keys "$work/"
+cd "$work"
+git init -q
+export PATH="$work:$PATH" RUNNER_TEMP="$work" GITHUB_SHA=fixture
+openssl genpkey -algorithm ED25519 -out signer
+openssl pkey -in signer -pubout > keys/index-signing.pub
+printf A > 1
+printf B > 2
+a=$(sha256sum 1 | cut -d' ' -f1)
+b=$(sha256sum 2 | cut -d' ' -f1)
+jq -n --arg a "$a" --arg b "$b" '{
+ format:"remote-binaries/v1",apps:[{id:"test"}],archives:[
+ {id:"test",target:"linux/amd64",size:1,sha256:$a},
+ {id:"test",target:"linux/arm64",size:1,sha256:$b}]}' > marketplace/payload.json
+jq '[.archives|to_entries|map({name:(.value.sha256+".zip"),size:1,state:"uploaded",id:(.key+1)})]' marketplace/payload.json > assets
+cat >gh <<'MOCK'
+#!/usr/bin/env bash
+set -eu
+case "$2" in
+    */commits/main) echo fixture ;;
+    */releases\?*) echo '[[{"id":7,"tag_name":"marketplace-v1","draft":true}]]' ;;
+    */7/assets\?*) cat assets ;;
+    */releases/assets/*) cat "${2##*/}" ;;
+    upload) cp "$4" 3 ;;
+    */releases/7) echo 3 ;;
+    --method) test "$3" = PATCH && touch published ;;
+    *) exit 1 ;;
+esac
+MOCK
+chmod +x gh
+printf X > 2
+if tools/binary-release verify >/dev/null 2>&1; then exit 1; fi
+test ! -e binary-release/verified
+mv binary-release failed
+printf B > 2
+tools/binary-release verify
+INDEX_SIGNING_KEY=$(cat signer) tools/binary-release sign
+tools/binary-release publish
+test -f published
+jq -r .payload 3 | base64 -d | cmp - marketplace/payload.json
+jq -r .signature 3 | base64 -d > sig
+openssl pkeyutl -verify -pubin -inkey keys/index-signing.pub -in marketplace/payload.json -sigfile sig -rawin

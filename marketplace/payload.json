@@ -1,0 +1,205 @@
+{
+  "format": "remote-binaries/v1",
+  "apps": [
+    {
+      "id": "browser",
+      "name": "Browser",
+      "description": "A headed Google Chrome shared by the project: people use it in a drawer, agents over CDP.",
+      "version": "1.0.1",
+      "host": false,
+      "commands": [
+        "remote-browser"
+      ],
+      "predecessors": [
+        "0.6.7",
+        "0.6.8",
+        "0.7.0",
+        "1.0.0"
+      ]
+    },
+    {
+      "id": "code-server",
+      "name": "Code Server",
+      "description": "Optional VS Code editor for a project workspace.",
+      "version": "1.0.1",
+      "host": true,
+      "commands": [
+        "code-server-settings"
+      ],
+      "predecessors": [
+        "13"
+      ]
+    },
+    {
+      "id": "file-manager",
+      "name": "File Manager",
+      "description": "Browse, search, and download files from a project workspace.",
+      "version": "1.0.1",
+      "host": true,
+      "commands": [
+        "file-manager"
+      ],
+      "predecessors": [
+        "6",
+        "1.0.0"
+      ]
+    },
+    {
+      "id": "git-history",
+      "name": "Git History",
+      "description": "Review commits and patches in a project workspace and switch a repository to an earlier commit.",
+      "version": "1.0.1",
+      "host": true,
+      "commands": [
+        "git-history"
+      ],
+      "predecessors": [
+        "1",
+        "1.0.0"
+      ]
+    },
+    {
+      "id": "hello-remote",
+      "name": "Hello Remote",
+      "description": "Reference example: custom infrastructure, service, port, host tool, skill, container commands, Go backend, multiple application event publishers, and every frontend extension slot.",
+      "version": "1.0.1",
+      "host": true,
+      "commands": [
+        "hello-remote-info",
+        "hello-remote-service"
+      ],
+      "predecessors": [
+        "14",
+        "15",
+        "1.0.0"
+      ]
+    },
+    {
+      "id": "scheduled-tasks",
+      "name": "Scheduled Tasks",
+      "description": "Wake the agent in the same project chat at a specific time",
+      "version": "1.0.1",
+      "host": true,
+      "commands": [],
+      "predecessors": [
+        "5",
+        "6",
+        "1.0.0"
+      ]
+    },
+    {
+      "id": "terminal",
+      "name": "Terminal",
+      "description": "A shell in the project container, docked beside the chat.",
+      "version": "1.0.1",
+      "host": true,
+      "commands": [
+        "remote-terminal"
+      ],
+      "predecessors": [
+        "4",
+        "1.0.0"
+      ]
+    }
+  ],
+  "archives": [
+    {
+      "id": "browser",
+      "target": "linux/amd64",
+      "file": "browser@1.0.1-linux-amd64.zip",
+      "size": 2900489,
+      "sha256": "951b2b7ee1b4e93fcba5033424c0535f1bcb14e0fb98a6c10010d31145d23ff5"
+    },
+    {
+      "id": "browser",
+      "target": "linux/arm64",
+      "file": "browser@1.0.1-linux-arm64.zip",
+      "size": 2646576,
+      "sha256": "9e51e3a8034cd013b59e8132ff44f0baf08063b445a08916febb75840ad97623"
+    },
+    {
+      "id": "code-server",
+      "target": "linux/amd64",
+      "file": "code-server@1.0.1-linux-amd64.zip",
+      "size": 6097833,
+      "sha256": "e359ea0be1b6cfd175d4e535b14857e346e437b4a116cc949ea1af3d7718ebb1"
+    },
+    {
+      "id": "code-server",
+      "target": "linux/arm64",
+      "file": "code-server@1.0.1-linux-arm64.zip",
+      "size": 5565367,
+      "sha256": "6e729f8b9ebc6f0f0782af2278e1bf96a25f236e7f3bba3424ad17a6a1e73c8f"
+    },
+    {
+      "id": "file-manager",
+      "target": "linux/amd64",
+      "file": "file-manager@1.0.1-linux-amd64.zip",
+      "size": 6257505,
+      "sha256": "6001b265c966b0b395380bf9d91b129f33b2c588429ce370011356db68383f68"
+    },
+    {
+      "id": "file-manager",
+      "target": "linux/arm64",
+      "file": "file-manager@1.0.1-linux-arm64.zip",
+      "size": 5706921,
+      "sha256": "b095e6e5f252f479fe7ea1791e9eea0ec0c6c7b431f20a34130f1c5573373ed1"
+    },
+    {
+      "id": "git-history",
+      "target": "linux/amd64",
+      "file": "git-history@1.0.1-linux-amd64.zip",
+      "size": 6156008,
+      "sha256": "073c3a913d3b978a2316e5e6d37a784ba3cd08ca1a94fee13645ed5583dbc509"
+    },
+    {
+      "id": "git-history",
+      "target": "linux/arm64",
+      "file": "git-history@1.0.1-linux-arm64.zip",
+      "size": 5618113,
+      "sha256": "4a9a4a5091946947406feae3124af5fec7002e773753cb902c76f6acfdbca482"
+    },
+    {
+      "id": "hello-remote",
+      "target": "linux/amd64",
+      "file": "hello-remote@1.0.1-linux-amd64.zip",
+      "size": 8910483,
+      "sha256": "e9c4b12eab79c6288719c2cdfc99acab991765f1d7af061cc8ae0e015eddba9f"
+    },
+    {
+      "id": "hello-remote",
+      "target": "linux/arm64",
+      "file": "hello-remote@1.0.1-linux-arm64.zip",
+      "size": 8130997,
+      "sha256": "a50e204f7c70a8e03eba2bdbb2445f26ac3c8d3c8b2c97380cf91094d6cfb37b"
+    },
+    {
+      "id": "scheduled-tasks",
+      "target": "linux/amd64",
+      "file": "scheduled-tasks@1.0.1-linux-amd64.zip",
+      "size": 5065203,
+      "sha256": "820e4b1624c82a6a153084af6ce768a68fe5ce28083749e7282f060883e49c90"
+    },
+    {
+      "id": "scheduled-tasks",
+      "target": "linux/arm64",
+      "file": "scheduled-tasks@1.0.1-linux-arm64.zip",
+      "size": 4615820,
+      "sha256": "07128a903070d51e6debc3467af988084f7e0e522d3f8929c4c5cbdf78770524"
+    },
+    {
+      "id": "terminal",
+      "target": "linux/amd64",
+      "file": "terminal@1.0.1-linux-amd64.zip",
+      "size": 8120980,
+      "sha256": "570788bb8f26e4bd508e10a4e29c1e79916522e5fe27b10383bc4b8dd3a3e5de"
+    },
+    {
+      "id": "terminal",
+      "target": "linux/arm64",
+      "file": "terminal@1.0.1-linux-arm64.zip",
+      "size": 7402095,
+      "sha256": "b367fd72063f48def105d4f3d3d24d65aa70c16c14745d60c32a025c0338ae06"
+    }
+  ]
+}
