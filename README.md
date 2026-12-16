@@ -1,54 +1,43 @@
 # Remote Applications
 
-Reviewed applications for [remote.futrx](https://github.com/futrx-com/remote.futrx).
+This repository distributes signed application releases for
+[Remote](https://github.com/futrx-com/remote.futrx). The
+[marketplace release](https://github.com/futrx-com/remote-applications/releases/tag/marketplace-v1)
+contains the signed catalog and compiled packages for Linux amd64 and arm64.
 
-See the [development guide](.development/README.md) for architecture rules,
-local setup and QA, and [Contributing](CONTRIBUTING.md) for pull requests.
+## Install an application
 
-## Submit an application
+1. As a server administrator, open **Settings → Applications → Marketplace**.
+2. Select **Add to server** beside the application. Remote verifies the
+   catalog signature, selects the archive for the server and checks its
+   size and SHA-256 digest.
+3. For a project app, open **Project settings → Applications → Available**
+   and select **Install in project**. Use the server's Applications page for
+   apps that support a global installation.
 
-1. Fork this repository.
-2. Add your application to `applications/<first letter>/<id>/`, for example
-   `applications/h/hello-remote/`. The format is documented in
-   [installable applications](https://github.com/futrx-com/remote.futrx/tree/main/docs/dev/installable-applications).
-3. Open a pull request. Change one application per pull request.
+Return to the marketplace to apply an offered update. Before upgrading a
+server that still has source packages, check that the catalog lists an
+upgrade from each installed version. An unknown version blocks conversion.
 
-Every application here is licensed under [AGPL-3.0-or-later](LICENSE), the
-license of Remote. Submitting one means you license it the same way.
+## Distribution files
 
-## Update an application
+| File | Purpose |
+| --- | --- |
+| [catalog.json](https://remote.futrx.com/api/marketplace/v1/catalog.json) | Signed catalog consumed by Remote |
+| [marketplace/payload.json](marketplace/payload.json) | Public listing and archive metadata reviewed before signing |
+| [keys/index-signing.pub](keys/index-signing.pub) | Ed25519 public key for verifying the catalog |
 
-Change its files and bump `version` in `application.json`. A published version
-cannot be changed.
+Remote downloads packages from
+`https://remote.futrx.com/api/marketplace/v1/<sha256>.zip`.
+Older releases and the legacy index remain available for existing clients.
 
-## Check locally (optional)
+## Development and reporting
 
-Working on one application? Follow the [sparse checkout guide](.development/setup/README.md#work-on-one-application)
-to fetch only the application and tools you need. After setup, run the checks
-with your application id.
+Developers submit source and tests through their private application
+repositories. Keep application code, credentials and build artifacts out
+of public pull requests and issues. See [Contributing](CONTRIBUTING.md)
+for distribution fixes and [Publishing](marketplace/README.md) for the
+release procedure.
 
-```sh
-tools/marketplace architecture code-server
-tools/marketplace check code-server
-```
-
-## Develop on your own QA server
-
-Follow the [QA setup guide](.development/qa/README.md) to configure SSH in
-the ignored `.qa.env` file. Then try your local edits on a dedicated Remote
-server without committing, publishing a release or rebuilding Remote.
-
-```sh
-tools/qa-push --status
-tools/qa-push code-server
-tools/qa-push --restore code-server
-```
-
-Replace `code-server` with your application id. The first push saves any existing
-release and restarts Remote. Repeat the push after edits. UI and host backend
-changes normally update in place. Restore when finished.
-
-## After you submit
-
-A reviewer reads your pull request. Once it is merged, it is published as a
-release of this repository that Remote administrators can install.
+The [repository license](LICENSE) covers the repository tooling. See each
+application package for its license and notices.

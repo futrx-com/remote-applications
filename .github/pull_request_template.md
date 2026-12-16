@@ -1,14 +1,9 @@
-For tooling changes, list the checks run and omit the application checklist below.
+## Distribution change
 
-Application: `<id>` · version: `<version>`
+Explain the change and its effect on existing installations.
 
-- [ ] This pull request changes one application only.
-- [ ] I ran `tools/marketplace check <id>` and pruned any resolved architecture exceptions.
-- [ ] `version` is bumped if anything under `applications/` changed.
-- [ ] I license this application under AGPL-3.0-or-later, the license of this repository.
+## Verification
 
-Reviewer:
-
-- [ ] Read every changed file under `infra/`, `backend/` and `ui/`.
-- [ ] Downloads are pinned by checksum; no secrets in files or logs.
-- [ ] The README describes what the application installs and runs.
+- [ ] Ran `tools/test-binary-release` and `git diff --check`.
+- [ ] Checked that the diff contains only public distribution files.
+- [ ] For catalog changes, verified staging, predecessor versions, both architectures and the uploaded ZIP digests.

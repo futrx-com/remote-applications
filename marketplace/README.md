@@ -19,5 +19,5 @@ plans and signing credentials out of release assets.
    after correcting the cause. Replacing the catalog asset can briefly
    interrupt catalog reads. Retain the previous payload for rollback.
 
-The legacy index remains available to older clients. Its publication
-workflow requires a separate manual run.
+Keep the legacy index, tags and historical archives available to older
+clients. New releases use the signed binary catalog exclusively.
