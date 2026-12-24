@@ -109,6 +109,17 @@
       ]
     },
     {
+      "id": "tasker",
+      "name": "Tasker",
+      "description": "Organize project tasks on a Kanban board and link them to Remote chats.",
+      "version": "1.0.0",
+      "host": true,
+      "commands": [
+        "tasker"
+      ],
+      "predecessors": []
+    },
+    {
       "id": "terminal",
       "name": "Terminal",
       "description": "A shell in the project container, docked beside the chat.",
@@ -235,6 +246,20 @@
       "file": "scheduled-tasks@1.0.1-linux-arm64.zip",
       "size": 4615820,
       "sha256": "07128a903070d51e6debc3467af988084f7e0e522d3f8929c4c5cbdf78770524"
+    },
+    {
+      "id": "tasker",
+      "target": "linux/amd64",
+      "file": "tasker@1.0.0-linux-amd64.zip",
+      "size": 9481309,
+      "sha256": "e97fa9a4e951aef5c13e2c04916aa1231c69cd83b46aca3477c7ac08b156c5f5"
+    },
+    {
+      "id": "tasker",
+      "target": "linux/arm64",
+      "file": "tasker@1.0.0-linux-arm64.zip",
+      "size": 8788788,
+      "sha256": "0355f0836205321fb0b1a5c47ba5a1d6fe051f55ccd47b95357cc1109309978e"
     },
     {
       "id": "terminal",
