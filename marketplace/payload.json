@@ -31,6 +31,15 @@
       ]
     },
     {
+      "id": "daytona",
+      "name": "Daytona",
+      "description": "Manage Daytona sandboxes, edit files, run commands and chat with Codex or Claude in a sandbox from the Daytona drawer.",
+      "version": "1.0.0",
+      "host": true,
+      "commands": [],
+      "predecessors": []
+    },
+    {
       "id": "file-manager",
       "name": "File Manager",
       "description": "Browse, search, and download files from a project workspace.",
@@ -142,6 +151,20 @@
       "file": "code-server@1.0.1-linux-arm64.zip",
       "size": 5565367,
       "sha256": "6e729f8b9ebc6f0f0782af2278e1bf96a25f236e7f3bba3424ad17a6a1e73c8f"
+    },
+    {
+      "id": "daytona",
+      "target": "linux/amd64",
+      "file": "daytona@1.0.0-linux-amd64.zip",
+      "size": 5331113,
+      "sha256": "ef7bf9d3e573e56e6da9f201eb27fc293bb6ffed2b2ef4b98acd91803c44afd3"
+    },
+    {
+      "id": "daytona",
+      "target": "linux/arm64",
+      "file": "daytona@1.0.0-linux-arm64.zip",
+      "size": 4861720,
+      "sha256": "339fb1c2003cad500076c430054614491fb4fe25edec69ce48b54e58ec614ab3"
     },
     {
       "id": "file-manager",
