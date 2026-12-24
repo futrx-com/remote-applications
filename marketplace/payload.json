@@ -62,7 +62,7 @@
       "id": "hello-remote",
       "name": "Hello Remote",
       "description": "Reference example: custom infrastructure, service, port, host tool, skill, container commands, Go backend, multiple application event publishers, and every frontend extension slot.",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "host": true,
       "commands": [
         "hello-remote-info",
@@ -71,7 +71,8 @@
       "predecessors": [
         "14",
         "15",
-        "1.0.0"
+        "1.0.0",
+        "1.0.1"
       ]
     },
     {
@@ -162,16 +163,16 @@
     {
       "id": "hello-remote",
       "target": "linux/amd64",
-      "file": "hello-remote@1.0.1-linux-amd64.zip",
-      "size": 8910483,
-      "sha256": "e9c4b12eab79c6288719c2cdfc99acab991765f1d7af061cc8ae0e015eddba9f"
+      "file": "hello-remote@1.0.2-linux-amd64.zip",
+      "size": 8908481,
+      "sha256": "b1972390baa9f16f138f36fd10a6e746c5c7b96479512997c3e9bbdf439eba95"
     },
     {
       "id": "hello-remote",
       "target": "linux/arm64",
-      "file": "hello-remote@1.0.1-linux-arm64.zip",
-      "size": 8130997,
-      "sha256": "a50e204f7c70a8e03eba2bdbb2445f26ac3c8d3c8b2c97380cf91094d6cfb37b"
+      "file": "hello-remote@1.0.2-linux-arm64.zip",
+      "size": 8130829,
+      "sha256": "8338f2a42ea8c3e62d71f90422b2501d9d654af8364637b1e44aef1197b53505"
     },
     {
       "id": "scheduled-tasks",
