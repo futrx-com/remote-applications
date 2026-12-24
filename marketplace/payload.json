@@ -76,6 +76,17 @@
       ]
     },
     {
+      "id": "r3-code",
+      "name": "R3 Code",
+      "description": "Work in Git worktrees, review changes and send tasks to your Remote chats side by side.",
+      "version": "1.0.0",
+      "host": true,
+      "commands": [
+        "r3-code"
+      ],
+      "predecessors": []
+    },
+    {
       "id": "scheduled-tasks",
       "name": "Scheduled Tasks",
       "description": "Wake the agent in the same project chat at a specific time",
@@ -173,6 +184,20 @@
       "file": "hello-remote@1.0.2-linux-arm64.zip",
       "size": 8130829,
       "sha256": "8338f2a42ea8c3e62d71f90422b2501d9d654af8364637b1e44aef1197b53505"
+    },
+    {
+      "id": "r3-code",
+      "target": "linux/amd64",
+      "file": "r3-code@1.0.0-linux-amd64.zip",
+      "size": 6223689,
+      "sha256": "1b8625137a1cd5a2a6269d3cc64610b05dee29863e9c5b2aee8246ddc980a05b"
+    },
+    {
+      "id": "r3-code",
+      "target": "linux/arm64",
+      "file": "r3-code@1.0.0-linux-arm64.zip",
+      "size": 5678514,
+      "sha256": "3992497823ead1e93d4cbdbaec1aec4701e8b3ecee3fee0b2393b9981689b75a"
     },
     {
       "id": "scheduled-tasks",
