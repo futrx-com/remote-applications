@@ -112,13 +112,14 @@
       "id": "tasker",
       "name": "Tasker",
       "description": "Organize project tasks on a Kanban board and link them to Remote chats.",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "host": true,
       "commands": [
         "tasker"
       ],
       "predecessors": [
-        "1.0.0"
+        "1.0.0",
+        "1.1.0"
       ]
     },
     {
@@ -252,16 +253,16 @@
     {
       "id": "tasker",
       "target": "linux/amd64",
-      "file": "tasker@1.1.0-linux-amd64.zip",
-      "size": 9500449,
-      "sha256": "663c9a8f62aaf36c405eb4a4c6a922cc01800b989b83eff32a42eb3233edaa70"
+      "file": "tasker@1.2.0-linux-amd64.zip",
+      "size": 9626991,
+      "sha256": "7f22bf5ce5b7b9753fdba0b8e9b87664942dcbe31d571375b2255fd1818fe452"
     },
     {
       "id": "tasker",
       "target": "linux/arm64",
-      "file": "tasker@1.1.0-linux-arm64.zip",
-      "size": 8801942,
-      "sha256": "6574db8dea158e346a074000f381d0805ac1e383f475ff59132509354ff97129"
+      "file": "tasker@1.2.0-linux-arm64.zip",
+      "size": 8915620,
+      "sha256": "784b98e64fbf5cd81c8d7c0785c02e9e4e06d0ccefdd7559395b8c52c1359eac"
     },
     {
       "id": "terminal",
