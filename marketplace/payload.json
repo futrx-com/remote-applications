@@ -96,6 +96,17 @@
       "predecessors": []
     },
     {
+      "id": "rsheets",
+      "name": "RSheets",
+      "description": "Edit Excel workbooks beside your chat, together with your agent.",
+      "version": "1.0.0",
+      "host": true,
+      "commands": [
+        "rsheets"
+      ],
+      "predecessors": []
+    },
+    {
       "id": "scheduled-tasks",
       "name": "Scheduled Tasks",
       "description": "Wake the agent in the same project chat at a specific time",
@@ -236,6 +247,20 @@
       "file": "r3-code@1.0.0-linux-arm64.zip",
       "size": 5678514,
       "sha256": "3992497823ead1e93d4cbdbaec1aec4701e8b3ecee3fee0b2393b9981689b75a"
+    },
+    {
+      "id": "rsheets",
+      "target": "linux/amd64",
+      "file": "rsheets@1.0.0-linux-amd64.zip",
+      "size": 8016192,
+      "sha256": "6d4fb460282f254253b2c99983108fffbe3646c390046e6c7df4e0797c98b4c6"
+    },
+    {
+      "id": "rsheets",
+      "target": "linux/arm64",
+      "file": "rsheets@1.0.0-linux-arm64.zip",
+      "size": 7299857,
+      "sha256": "d138c21450ddccc644e99cfe9596f1fbaa36b719ead7a52990f53eade4fffa1f"
     },
     {
       "id": "scheduled-tasks",
