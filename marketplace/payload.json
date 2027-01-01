@@ -96,6 +96,17 @@
       "predecessors": []
     },
     {
+      "id": "rdocs",
+      "name": "RDocs",
+      "description": "Edit Word documents beside your chat, together with your agent.",
+      "version": "1.0.0",
+      "host": true,
+      "commands": [
+        "rdocs"
+      ],
+      "predecessors": []
+    },
+    {
       "id": "rsheets",
       "name": "RSheets",
       "description": "Edit Excel workbooks beside your chat, together with your agent.",
@@ -248,6 +259,20 @@
       "file": "r3-code@1.0.0-linux-arm64.zip",
       "size": 5678514,
       "sha256": "3992497823ead1e93d4cbdbaec1aec4701e8b3ecee3fee0b2393b9981689b75a"
+    },
+    {
+      "id": "rdocs",
+      "target": "linux/amd64",
+      "file": "rdocs@1.0.0-linux-amd64.zip",
+      "size": 8013778,
+      "sha256": "569c5046872911632372f1dc086a31a67f26425aa5b19641888c3f6d47234c92"
+    },
+    {
+      "id": "rdocs",
+      "target": "linux/arm64",
+      "file": "rdocs@1.0.0-linux-arm64.zip",
+      "size": 7299746,
+      "sha256": "a4625e953ccef35b0d7e6292f7adae2d2b0c31bd31f5f9a86743c88edc304308"
     },
     {
       "id": "rsheets",
