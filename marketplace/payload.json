@@ -21,13 +21,15 @@
       "id": "code-server",
       "name": "Code Server",
       "description": "Optional VS Code editor for a project workspace.",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "host": true,
+      "futrxApp": true,
       "commands": [
         "code-server-settings"
       ],
       "predecessors": [
-        "13"
+        "13",
+        "1.0.1"
       ]
     },
     {
@@ -191,16 +193,16 @@
     {
       "id": "code-server",
       "target": "linux/amd64",
-      "file": "code-server@1.0.1-linux-amd64.zip",
-      "size": 6097833,
-      "sha256": "e359ea0be1b6cfd175d4e535b14857e346e437b4a116cc949ea1af3d7718ebb1"
+      "file": "code-server@1.1.0-linux-amd64.zip",
+      "size": 12363559,
+      "sha256": "0d89472d940e83ea2fe263a71afa9800104dcba03380091e8c68c378500a3073"
     },
     {
       "id": "code-server",
       "target": "linux/arm64",
-      "file": "code-server@1.0.1-linux-arm64.zip",
-      "size": 5565367,
-      "sha256": "6e729f8b9ebc6f0f0782af2278e1bf96a25f236e7f3bba3424ad17a6a1e73c8f"
+      "file": "code-server@1.1.0-linux-arm64.zip",
+      "size": 11380783,
+      "sha256": "4ec336909ff1725507860531eba40b2e6acb59564ef5ae1bb0a912797f5188e4"
     },
     {
       "id": "daytona",
