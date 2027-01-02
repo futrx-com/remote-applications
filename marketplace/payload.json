@@ -85,6 +85,18 @@
       ]
     },
     {
+      "id": "photocraft",
+      "name": "PhotoCraft",
+      "description": "Edit images and layered documents, alone or together with a project agent.",
+      "version": "1.1.0",
+      "host": false,
+      "futrxApp": true,
+      "commands": [
+        "photocraft"
+      ],
+      "predecessors": []
+    },
+    {
       "id": "r3-code",
       "name": "R3 Code",
       "description": "Work in Git worktrees, review changes and send tasks to your Remote chats side by side.",
@@ -245,6 +257,20 @@
       "file": "hello-remote@1.0.2-linux-arm64.zip",
       "size": 8130829,
       "sha256": "8338f2a42ea8c3e62d71f90422b2501d9d654af8364637b1e44aef1197b53505"
+    },
+    {
+      "id": "photocraft",
+      "target": "linux/amd64",
+      "file": "photocraft@1.1.0-linux-amd64.zip",
+      "size": 8895270,
+      "sha256": "72cc6d6f9c4842131a84570fb05039ac882d8cb422c43585486233ca0af8fa1a"
+    },
+    {
+      "id": "photocraft",
+      "target": "linux/arm64",
+      "file": "photocraft@1.1.0-linux-arm64.zip",
+      "size": 8216740,
+      "sha256": "40690c31c46f280c7c95f99fd321f981f0574c677758715a35898ae7cbcefd97"
     },
     {
       "id": "r3-code",
